@@ -51,16 +51,12 @@ function populateTypeFilter(types) {
 }
 
 function applyFiltersAndSort() {
-    const platformFilter = document.getElementById('platformFilter').value;
+    const viewMode = document.getElementById('viewMode').value;
     const brandFilter = document.getElementById('brandFilter').value;
     const typeFilter = document.getElementById('typeFilter').value;
     const sortBy = document.getElementById('sortBy').value;
 
     let filteredCars = [...allCars];
-
-    if (platformFilter !== 'all') {
-        filteredCars = filteredCars.filter(car => car.platform === platformFilter);
-    }
 
     if (brandFilter !== 'all') {
         filteredCars = filteredCars.filter(car => car.brand === brandFilter);
@@ -82,8 +78,166 @@ function applyFiltersAndSort() {
             break;
     }
 
-    renderCars(filteredCars);
+    if (viewMode === 'comparison') {
+        renderComparisonView(filteredCars);
+        document.getElementById('comparisonView').style.display = 'flex';
+        document.getElementById('carsGrid').style.display = 'none';
+    } else {
+        renderCars(filteredCars);
+        document.getElementById('comparisonView').style.display = 'none';
+        document.getElementById('carsGrid').style.display = 'grid';
+    }
+
     updateStats(filteredCars);
+}
+
+function groupCarsByModel(cars) {
+    const grouped = {};
+    cars.forEach(car => {
+        const key = `${car.brand}-${car.model}`;
+        if (!grouped[key]) {
+            grouped[key] = {
+                brand: car.brand,
+                model: car.model,
+                type: car.type,
+                cars: []
+            };
+        }
+        grouped[key].cars.push(car);
+    });
+    return Object.values(grouped);
+}
+
+function renderComparisonView(cars) {
+    const view = document.getElementById('comparisonView');
+    const groupedCars = groupCarsByModel(cars);
+
+    const sortBy = document.getElementById('sortBy').value;
+    if (sortBy === 'price-asc') {
+        groupedCars.sort((a, b) => {
+            const priceA = Math.min(...a.cars.map(c => c.dailyPrice));
+            const priceB = Math.min(...b.cars.map(c => c.dailyPrice));
+            return priceA - priceB;
+        });
+    } else if (sortBy === 'price-desc') {
+        groupedCars.sort((a, b) => {
+            const priceA = Math.max(...a.cars.map(c => c.dailyPrice));
+            const priceB = Math.max(...b.cars.map(c => c.dailyPrice));
+            return priceB - priceA;
+        });
+    } else {
+        groupedCars.sort((a, b) => a.brand.localeCompare(b.brand));
+    }
+
+    if (groupedCars.length === 0) {
+        view.innerHTML = `
+            <div style="text-align: center; padding: 60px; background: white; border-radius: 12px;">
+                <div style="font-size: 48px; margin-bottom: 20px;">🚗</div>
+                <h3 style="color: #666;">没有找到符合条件的车辆</h3>
+                <p style="color: #999; margin-top: 10px;">请尝试调整筛选条件</p>
+            </div>
+        `;
+        return;
+    }
+
+    view.innerHTML = groupedCars.map(group => {
+        const shenzhouCar = group.cars.find(c => c.platform === '神州租车');
+        const yihaiCar = group.cars.find(c => c.platform === '一嗨租车');
+        
+        let priceDiff = '';
+        if (shenzhouCar && yihaiCar) {
+            const diff = yihaiCar.dailyPrice - shenzhouCar.dailyPrice;
+            if (diff < 0) {
+                priceDiff = `<span class="price-difference cheaper">便宜¥${Math.abs(diff)}</span>`;
+            } else if (diff > 0) {
+                priceDiff = `<span class="price-difference more-expensive">贵¥${diff}</span>`;
+            }
+        }
+
+        return `
+            <div class="comparison-row">
+                <div class="comparison-header">
+                    <span class="comparison-car-name">${group.brand} ${group.model}</span>
+                    <span class="comparison-car-type">${group.type}</span>
+                </div>
+                <div class="comparison-body">
+                    ${shenzhouCar ? `
+                        <div class="comparison-platform platform-shenzhou">
+                            <div class="platform-header">
+                                <div class="platform-logo">神州</div>
+                                <span class="platform-name">神州租车</span>
+                            </div>
+                            <div class="platform-details">
+                                <div class="detail-row">
+                                    <span class="detail-label">座位数</span>
+                                    <span class="detail-value">${shenzhouCar.seats}座</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">变速箱</span>
+                                    <span class="detail-value">${shenzhouCar.transmission}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">基础保险</span>
+                                    <span class="detail-value">¥${shenzhouCar.insurance.basic.price}/天</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">押金</span>
+                                    <span class="detail-value">¥${shenzhouCar.deposit.toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <div class="platform-price">
+                                <div class="price-display">
+                                    <span class="price-amount" style="color: #ff6b6b;">¥${shenzhouCar.dailyPrice}</span>
+                                    <span class="price-unit">/天</span>
+                                </div>
+                                <button class="insurance-btn-small" onclick="showInsurance('${shenzhouCar.id}')">保险详情</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${yihaiCar ? `
+                        <div class="comparison-platform platform-yihai">
+                            <div class="platform-header">
+                                <div class="platform-logo">一嗨</div>
+                                <span class="platform-name">一嗨租车</span>
+                            </div>
+                            <div class="platform-details">
+                                <div class="detail-row">
+                                    <span class="detail-label">座位数</span>
+                                    <span class="detail-value">${yihaiCar.seats}座</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">变速箱</span>
+                                    <span class="detail-value">${yihaiCar.transmission}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">基础保险</span>
+                                    <span class="detail-value">¥${yihaiCar.insurance.basic.price}/天</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">押金</span>
+                                    <span class="detail-value">¥${yihaiCar.deposit.toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <div class="platform-price">
+                                <div class="price-display">
+                                    <span class="price-amount" style="color: #4ecdc4;">¥${yihaiCar.dailyPrice}</span>
+                                    <span class="price-unit">/天</span>
+                                    ${priceDiff}
+                                </div>
+                                <button class="insurance-btn-small" onclick="showInsurance('${yihaiCar.id}')">保险详情</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${(!shenzhouCar || !yihaiCar) ? `
+                        <div class="single-platform-note">
+                            ${!shenzhouCar ? '神州租车暂无此车型' : ''}
+                            ${!yihaiCar ? '一嗨租车暂无此车型' : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
 }
 
 function renderCars(cars) {
@@ -196,7 +350,7 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-document.getElementById('platformFilter').addEventListener('change', applyFiltersAndSort);
+document.getElementById('viewMode').addEventListener('change', applyFiltersAndSort);
 document.getElementById('brandFilter').addEventListener('change', applyFiltersAndSort);
 document.getElementById('typeFilter').addEventListener('change', applyFiltersAndSort);
 document.getElementById('sortBy').addEventListener('change', applyFiltersAndSort);

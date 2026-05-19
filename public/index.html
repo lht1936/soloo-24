@@ -15,11 +15,10 @@
 
         <div class="filters">
             <div class="filter-group">
-                <label>平台筛选：</label>
-                <select id="platformFilter">
-                    <option value="all">全部平台</option>
-                    <option value="神州租车">神州租车</option>
-                    <option value="一嗨租车">一嗨租车</option>
+                <label>视图模式：</label>
+                <select id="viewMode">
+                    <option value="comparison">对比视图</option>
+                    <option value="card">卡片视图</option>
                 </select>
             </div>
 
@@ -65,6 +64,7 @@
             </div>
         </div>
 
+        <div class="comparison-view" id="comparisonView"></div>
         <div class="cars-grid" id="carsGrid"></div>
     </div>
 
