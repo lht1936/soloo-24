@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>租车对比系统 - 神州租车 vs 一嗨租车</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚗 租车对比系统</h1>
+            <p class="subtitle">神州租车 & 一嗨租车 车型价格对比</p>
+        </header>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>平台筛选：</label>
+                <select id="platformFilter">
+                    <option value="all">全部平台</option>
+                    <option value="神州租车">神州租车</option>
+                    <option value="一嗨租车">一嗨租车</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>品牌筛选：</label>
+                <select id="brandFilter">
+                    <option value="all">全部品牌</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>车型筛选：</label>
+                <select id="typeFilter">
+                    <option value="all">全部车型</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>排序方式：</label>
+                <select id="sortBy">
+                    <option value="price-asc">价格从低到高</option>
+                    <option value="price-desc">价格从高到低</option>
+                    <option value="brand">按品牌排序</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-label">共</span>
+                <span class="stat-value" id="totalCount">0</span>
+                <span class="stat-label">款车型</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">神州租车：</span>
+                <span class="stat-value" id="shenzhouCount">0</span>
+                <span class="stat-label">款</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">一嗨租车：</span>
+                <span class="stat-value" id="yihaiCount">0</span>
+                <span class="stat-label">款</span>
+            </div>
+        </div>
+
+        <div class="cars-grid" id="carsGrid"></div>
+    </div>
+
+    <div class="modal" id="insuranceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">保险详情</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

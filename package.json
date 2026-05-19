@@ -1,0 +1,17 @@
+{
+  "name": "car-rental-comparison",
+  "version": "1.0.0",
+  "description": "神州租车和一嗨租车车型对比系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["car-rental", "comparison", "神州租车", "一嗨租车"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}
