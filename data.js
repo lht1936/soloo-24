@@ -142,6 +142,22 @@ const shenzhouCars = [
       enhanced: { name: '尊享保险', price: 100, coverage: '含车损免赔、全车盗抢险、车上人员险' }
     },
     features: ['真皮座椅', '导航', '倒车影像', '全景天窗']
+  },
+  {
+    id: 'sz-10',
+    platform: '神州租车',
+    brand: '奔驰',
+    model: 'E级',
+    type: '豪华型',
+    seats: 5,
+    transmission: '自动',
+    dailyPrice: 749,
+    deposit: 18000,
+    insurance: {
+      basic: { name: '基本保险', price: 80, coverage: '车辆损失险、第三者责任险(100万)' },
+      enhanced: { name: '尊享保险', price: 160, coverage: '含车损免赔、全车盗抢险、车上人员险' }
+    },
+    features: ['真皮座椅', '全景天窗', '导航', '座椅加热通风', '氛围灯']
   }
 ];
 
